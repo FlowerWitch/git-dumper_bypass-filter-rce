@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>汇联支付 · 商户管理平台</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f5f6fa;color:#2d3436;font-size:14px}
+a{text-decoration:none;color:inherit}
+header{background:#fff;border-bottom:1px solid #e8e9ed;padding:0 40px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.logo{font-size:20px;font-weight:700;color:#2f54eb;letter-spacing:.5px}
+.logo span{color:#ff7a45}
+nav{display:flex;align-items:center;gap:4px}
+nav a{color:#636e72;padding:8px 16px;border-radius:6px;font-size:14px;transition:.2s;cursor:pointer}
+nav a:hover{background:#f0f3ff;color:#2f54eb}
+nav a.active{background:#2f54eb;color:#fff}
+.menu-btn{display:none;font-size:22px;cursor:pointer;color:#636e72}
+.wrap{max-width:1080px;margin:32px auto;padding:0 24px}
+.view{display:none;animation:fade .25s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:#fff;border-radius:10px;padding:28px 32px;box-shadow:0 1px 4px rgba(0,0,0,.05);margin-bottom:20px}
+h1{font-size:22px;margin-bottom:6px}
+.sub{color:#909399;font-size:13px;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tile{background:linear-gradient(135deg,#f8f9ff,#fff);border:1px solid #eef0f7;border-radius:8px;padding:22px;transition:.2s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(47,84,235,.08)}
+.tile b{display:block;font-size:26px;color:#2f54eb;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:#909399}
+.pulse{display:inline-block;width:8px;height:8px;background:#52c41a;border-radius:50%;margin-right:6px;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.3}}
+.login{max-width:420px;margin:40px auto}
+.login input{width:100%;padding:13px 14px;border:1px solid #dcdfe6;border-radius:6px;margin-bottom:16px;font-size:14px;transition:.2s}
+.login input:focus{outline:none;border-color:#2f54eb;box-shadow:0 0 0 3px rgba(47,84,235,.1)}
+.login button{width:100%;padding:13px;background:#2f54eb;color:#fff;border:0;border-radius:6px;font-size:15px;cursor:pointer;transition:.2s}
+.login button:hover{background:#1e3fc4}
+.login button:disabled{background:#a0b0e8;cursor:not-allowed}
+.msg{margin-top:14px;padding:10px 14px;border-radius:6px;font-size:13px;display:none}
+.msg.err{display:block;background:#fff2f0;border:1px solid #ffccc7;color:#cf4a3a}
+.api-item{border:1px solid #eef0f7;border-radius:8px;margin-bottom:12px;overflow:hidden}
+.api-head{padding:14px 18px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:.2s}
+.api-head:hover{background:#fafbff}
+.method{font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;color:#fff}
+.post{background:#2f54eb}.get{background:#52c41a}
+.api-path{font-family:monospace;color:#2d3436;flex:1}
+.api-body{display:none;padding:0 18px 16px;color:#606266;line-height:1.9;font-size:13px;border-top:1px solid #f0f0f0}
+.api-item.open .api-body{display:block}
+.api-item.open .api-head{background:#fafbff}
+.status-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #f0f0f0}
+.status-row:last-child{border:0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+.dot.ok{background:#52c41a}.dot.warn{background:#faad14}
+.btn{padding:8px 18px;border:1px solid #dcdfe6;background:#fff;border-radius:6px;cursor:pointer;font-size:13px;color:#606266;transition:.2s}
+.btn:hover{border-color:#2f54eb;color:#2f54eb}
+.updated{color:#b2bec3;font-size:12px;margin-top:12px}
+footer{text-align:center;color:#b2bec3;font-size:12px;padding:32px}
+@media(max-width:720px){
+  header{padding:0 16px}
+  nav{display:none;position:absolute;top:64px;left:0;right:0;background:#fff;flex-direction:column;padding:12px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+  nav.open{display:flex}
+  .menu-btn{display:block}
+  .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">汇联<span>支付</span></div>
+  <div class="menu-btn" onclick="toggleMenu()">☰</div>
+  <nav id="nav">
+    <a data-view="overview">概览</a>
+    <a data-view="login">商户登录</a>
+    <a data-view="docs">开发文档</a>
+    <a data-view="status">服务状态</a>
+  </nav>
+</header>
+
+<div class="wrap">
+  <section class="view active" id="view-overview">
+    <div class="card">
+      <h1>商户管理平台</h1>
+      <div class="sub">汇联支付 · 商户服务控制台　<span class="pulse"></span>系统运行中</div>
+      <div class="grid">
+        <div class="tile"><b id="kpi1">¥ 2,847,190.50</b><span>今日交易额</span></div>
+        <div class="tile"><b>1,284</b><span>有效商户</span></div>
+        <div class="tile"><b>99.98%</b><span>接口可用率</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h1 style="font-size:16px">快捷入口</h1>
+      <div class="sub" style="margin-bottom:16px">常用操作与服务</div>
+      <div class="grid">
+        <div class="tile" style="cursor:pointer" onclick="go('login')"><b style="font-size:15px">登录控制台 →</b><span>商户账号登录</span></div>
+        <div class="tile" style="cursor:pointer" onclick="go('docs')"><b style="font-size:15px">API 文档 →</b><span>服务端接入指南</span></div>
+        <div class="tile" style="cursor:pointer" onclick="go('status')"><b style="font-size:15px">服务状态 →</b><span>系统运行详情</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-login">
+    <div class="login"><div class="card">
+      <h1>商户登录</h1><div class="sub">使用商户账号登录控制台</div>
+      <input id="u" placeholder="商户账号" autocomplete="off">
+      <input id="p" placeholder="登录密码" type="password" autocomplete="off">
+      <button id="loginBtn" onclick="doLogin()">登 录</button>
+      <div class="msg" id="loginMsg"></div>
+    </div></div>
+  </section>
+
+  <section class="view" id="view-docs">
+    <div class="card">
+      <h1>开发文档</h1><div class="sub">REST API · 商户服务端接入（点击展开）</div>
+      <div class="api-item">
+        <div class="api-head" onclick="toggleApi(this)"><span class="method post">POST</span><span class="api-path">/api/v1/pay</span><span>创建支付订单</span></div>
+        <div class="api-body">请求参数：amount、order_no、notify_url<br>返回：order_id、pay_url、status</div>
+      </div>
+      <div class="api-item">
+        <div class="api-head" onclick="toggleApi(this)"><span class="method get">GET</span><span class="api-path">/api/v1/order/{id}</span><span>查询订单状态</span></div>
+        <div class="api-body">路径参数：订单 ID<br>返回：order_id、status、amount、paid_at</div>
+      </div>
+      <div class="api-item">
+        <div class="api-head" onclick="toggleApi(this)"><span class="method post">POST</span><span class="api-path">/api/v1/refund</span><span>申请退款</span></div>
+        <div class="api-body">请求参数：order_id、refund_amount<br>返回：refund_id、status</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-status">
+    <div class="card">
+      <h1>服务状态</h1><div class="sub">各系统实时运行状态</div>
+      <div class="status-row"><span>支付网关</span><span><i class="dot ok"></i>正常</span></div>
+      <div class="status-row"><span>商户控制台</span><span><i class="dot ok"></i>正常</span></div>
+      <div class="status-row"><span>结算系统</span><span><i class="dot ok"></i>正常</span></div>
+      <div class="status-row"><span>对账服务</span><span><i class="dot warn"></i>维护中</span></div>
+      <div style="margin-top:20px"><button class="btn" onclick="refreshStatus()">刷新状态</button></div>
+      <div class="updated" id="updated">最后更新：--</div>
+    </div>
+  </section>
+</div>
+
+<footer>© 2026 汇联支付 · 商户服务 · 仅供内部使用</footer>
+
+<script>
+function go(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.view===view));
+  document.getElementById('nav').classList.remove('open');
+  location.hash=view;
+}
+document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>go(a.dataset.view)));
+function toggleMenu(){document.getElementById('nav').classList.toggle('open')}
+function toggleApi(el){el.parentElement.classList.toggle('open')}
+function doLogin(){
+  var u=document.getElementById('u').value.trim(),p=document.getElementById('p').value.trim();
+  var m=document.getElementById('loginMsg'),b=document.getElementById('loginBtn');
+  if(!u||!p){m.className='msg err';m.textContent='请填写商户账号和密码';m.style.display='block';return}
+  b.disabled=true;b.textContent='验证中...';
+  setTimeout(function(){
+    b.disabled=false;b.textContent='登 录';m.className='msg err';
+    m.textContent='账号或密码错误，请重试';m.style.display='block';
+  },900);
+}
+function refreshStatus(){
+  document.getElementById('updated').textContent='最后更新：'+new Date().toLocaleTimeString('zh-CN');
+}
+window.addEventListener('hashchange',function(){
+  var v=location.hash.slice(1)||'overview';
+  if(['overview','login','docs','status'].indexOf(v)>=0)go(v);
+});
+(function(){
+  var v=location.hash.slice(1)||'overview';
+  if(['overview','login','docs','status'].indexOf(v)<0)v='overview';
+  go(v);
+  setInterval(function(){
+    var el=document.getElementById('kpi1');
+    if(el&&Math.random()>0.7){el.style.color='#ff7a45';setTimeout(function(){el.style.color='#2f54eb'},400)}
+  },4000);
+  document.getElementById('updated').textContent='最后更新：'+new Date().toLocaleTimeString('zh-CN');
+})();
+</script>
+</body>
+</html>
