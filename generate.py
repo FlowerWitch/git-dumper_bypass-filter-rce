@@ -65,64 +65,13 @@ class HealthController {
 """,
 }
 
-# 逼真静态门户（虚构品牌）
-PORTAL_HTML = """<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>汇联支付 · 商户管理平台</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f5f6fa;color:#2d3436}
-header{background:#fff;border-bottom:1px solid #e8e9ed;padding:0 40px;height:64px;display:flex;align-items:center;justify-content:space-between}
-.logo{font-size:20px;font-weight:700;color:#2f54eb}
-.logo span{color:#ff7a45}
-nav a{color:#636e72;text-decoration:none;margin-left:28px;font-size:14px}
-nav a:hover{color:#2f54eb}
-.wrap{max-width:1080px;margin:40px auto;padding:0 24px}
-.card{background:#fff;border-radius:8px;padding:32px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-h1{font-size:22px;margin-bottom:8px}
-.sub{color:#909399;font-size:14px;margin-bottom:28px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.tile{background:#fafafa;border:1px solid #eee;border-radius:6px;padding:20px}
-.tile b{display:block;font-size:24px;color:#2f54eb;margin-bottom:6px}
-.tile span{font-size:13px;color:#909399}
-.login{max-width:400px;margin:80px auto}
-.login input{width:100%;padding:12px;border:1px solid #dcdfe6;border-radius:4px;margin-bottom:16px;font-size:14px}
-.login button{width:100%;padding:12px;background:#2f54eb;color:#fff;border:0;border-radius:4px;font-size:15px;cursor:pointer}
-footer{text-align:center;color:#b2bec3;font-size:12px;padding:40px}
-</style></head><body>
-<header><div class="logo">汇联<span>支付</span></div><nav>
-<a href="/">概览</a><a href="/login.html">商户登录</a><a href="/docs.html">开发文档</a><a href="/status.html">服务状态</a>
-</nav></header>
-<div class="wrap"><div class="card">
-<h1>商户管理平台</h1><div class="sub">汇联支付 · 商户服务控制台</div>
-<div class="grid">
-<div class="tile"><b>¥ 2,847,190.50</b><span>今日交易额</span></div>
-<div class="tile"><b>1,284</b><span>有效商户</span></div>
-<div class="tile"><b>99.98%</b><span>接口可用率</span></div>
-</div></div></div>
-<footer>© 2026 汇联支付 · 商户服务 · 仅供内部使用</footer>
-</body></html>"""
+# 逼真静态门户（虚构品牌）—— 模板为独立文件，便于单独修改页面
+SITE_TEMPLATE_PATH = os.path.join(BASE_DIR, "site_template.html")
 
-LOGIN_HTML = PORTAL_HTML.replace(
-    '<div class="wrap"><div class="card">\n<h1>商户管理平台</h1><div class="sub">汇联支付 · 商户服务控制台</div>\n<div class="grid">\n<div class="tile"><b>¥ 2,847,190.50</b><span>今日交易额</span></div>\n<div class="tile"><b>1,284</b><span>有效商户</span></div>\n<div class="tile"><b>99.98%</b><span>接口可用率</span></div>\n</div></div></div>',
-    '<div class="login"><div class="card"><h1>商户登录</h1><div class="sub">使用商户账号登录控制台</div>'
-    '<input placeholder="商户账号"><input placeholder="登录密码" type="password"><button>登 录</button></div></div>'
-)
 
-DOCS_HTML = PORTAL_HTML.replace(
-    '<div class="wrap"><div class="card">\n<h1>商户管理平台</h1><div class="sub">汇联支付 · 商户服务控制台</div>\n<div class="grid">\n<div class="tile"><b>¥ 2,847,190.50</b><span>今日交易额</span></div>\n<div class="tile"><b>1,284</b><span>有效商户</span></div>\n<div class="tile"><b>99.98%</b><span>接口可用率</span></div>\n</div></div></div>',
-    '<div class="wrap"><div class="card"><h1>开发文档</h1><div class="sub">REST API · 商户服务端接入</div>'
-    '<p style="line-height:2;color:#606266">POST /api/v1/pay &nbsp; 创建支付订单<br>'
-    'GET /api/v1/order/{id} &nbsp; 查询订单状态<br>POST /api/v1/refund &nbsp; 申请退款</p></div></div>'
-)
-
-STATUS_HTML = PORTAL_HTML.replace(
-    '<div class="wrap"><div class="card">\n<h1>商户管理平台</h1><div class="sub">汇联支付 · 商户服务控制台</div>\n<div class="grid">\n<div class="tile"><b>¥ 2,847,190.50</b><span>今日交易额</span></div>\n<div class="tile"><b>1,284</b><span>有效商户</span></div>\n<div class="tile"><b>99.98%</b><span>接口可用率</span></div>\n</div></div></div>',
-    '<div class="wrap"><div class="card"><h1>服务状态</h1><div class="sub">系统运行状态</div>'
-    '<p style="line-height:2;color:#606266">支付网关 &nbsp;<b style="color:#52c41a">正常</b><br>'
-    '商户控制台 &nbsp;<b style="color:#52c41a">正常</b><br>结算系统 &nbsp;<b style="color:#52c41a">正常</b></p></div></div>'
-)
+def load_site_template() -> str:
+    with open(SITE_TEMPLATE_PATH, encoding="utf-8") as f:
+        return f.read()
 
 
 def event_cmd(callback: str, token: str, kind: str, sig: str) -> str:
@@ -198,10 +147,11 @@ def generate(args):
 
     shutil.copytree(os.path.join(src, ".git"), os.path.join(web, ".git"))
 
-    for name, content in (("index.html", PORTAL_HTML), ("login.html", LOGIN_HTML),
-                          ("docs.html", DOCS_HTML), ("status.html", STATUS_HTML)):
-        with open(os.path.join(web, name), "w") as f:
-            f.write(content)
+    # 单页应用：一个模板 + hash 路由，四个入口文件写同一份，点击导航即时切换
+    site = load_site_template()
+    for name in ("index.html", "login.html", "docs.html", "status.html"):
+        with open(os.path.join(web, name), "w", encoding="utf-8") as f:
+            f.write(site)
 
     conf = {
         "secret": secret,
